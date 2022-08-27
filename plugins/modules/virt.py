@@ -16,46 +16,14 @@ module: virt
 short_description: Manages virtual machines supported by libvirt
 description:
      - Manages virtual machines supported by I(libvirt).
-options:
-  name:
-    description:
-      - name of the guest VM being managed. Note that VM must be previously
-        defined with xml.
-      - This option is required unless I(command) is C(list_vms) or C(info).
-    type: str
-    aliases:
-      - guest
-  state:
-    description:
-      - Note that there may be some lag for state requests like C(shutdown)
-        since these refer only to VM states. After starting a guest, it may not
-        be immediately accessible.
-        state and command are mutually exclusive except when command=list_vms. In
-        this case all VMs in specified state will be listed.
-    choices: [ destroyed, paused, running, shutdown ]
-    type: str
-  command:
-    description:
-      - In addition to state management, various non-idempotent commands are available.
-    choices: [ create, define, destroy, freemem, get_xml, info, list_vms, nodeinfo, pause, shutdown, start, status, stop, undefine, unpause, virttype ]
-    type: str
-  autostart:
-    description:
-      - start VM at host startup.
-    type: bool
-  uri:
-    description:
-      - libvirt connection uri.
-    default: qemu:///system
-    type: str
-  xml:
-    description:
-      - XML document used with the define command.
-      - Must be raw XML content using C(lookup). XML cannot be reference to a file.
-    type: str
-requirements:
-    - python >= 2.6
-    - libvirt-python
+extends_documentation_fragment:
+    - community.libvirt.virt.options_uri
+    - community.libvirt.virt.options_xml
+    - community.libvirt.virt.options_guest
+    - community.libvirt.virt.options_autostart
+    - community.libvirt.virt.options_state
+    - community.libvirt.virt.options_command
+    - community.libvirt.requirements
 author:
     - Ansible Core Team
     - Michael DeHaan
@@ -64,7 +32,8 @@ author:
 
 EXAMPLES = '''
 # a playbook task line:
-- community.libvirt.virt:
+- name: Start a VM
+  community.libvirt.virt:
     name: alpha
     state: running
 
@@ -74,7 +43,7 @@ EXAMPLES = '''
 # ansible host -m virt -a "name=alpha command=create uri=lxc:///"
 
 # defining and launching an LXC guest
-- name: define vm
+- name: Define a VM
   community.libvirt.virt:
     command: define
     xml: "{{ lookup('template', 'container-template.xml.j2') }}"
@@ -86,25 +55,25 @@ EXAMPLES = '''
     uri: 'lxc:///'
 
 # setting autostart on a qemu VM (default uri)
-- name: set autostart for a VM
+- name: Set autostart for a VM
   community.libvirt.virt:
     name: foo
     autostart: yes
 
 # Defining a VM and making is autostart with host. VM will be off after this task
-- name: define vm from xml and set autostart
+- name: Define vm from xml and set autostart
   community.libvirt.virt:
     command: define
     xml: "{{ lookup('template', 'vm_template.xml.j2') }}"
     autostart: yes
 
 # Listing VMs
-- name: list all VMs
+- name: List all VMs
   community.libvirt.virt:
     command: list_vms
   register: all_vms
 
-- name: list only running VMs
+- name: List only running VMs
   community.libvirt.virt:
     command: list_vms
     state: running
@@ -114,7 +83,7 @@ EXAMPLES = '''
 RETURN = '''
 # for list_vms command
 list_vms:
-    description: The list of vms defined on the remote system
+    description: The list of vms defined on the remote system.
     type: list
     returned: success
     sample: [
@@ -123,7 +92,7 @@ list_vms:
     ]
 # for status command
 status:
-    description: The status of the VM, among running, crashed, paused and shutdown
+    description: The status of the VM, among running, crashed, paused and shutdown.
     type: str
     sample: "success"
     returned: success
@@ -196,21 +165,8 @@ class LibvirtConnection(object):
         """
         Extra bonus feature: vmid = -1 returns a list of everything
         """
-        conn = self.conn
 
-        vms = []
-
-        # this block of code borrowed from virt-manager:
-        # get working domain's name
-        ids = conn.listDomainsID()
-        for id in ids:
-            vm = conn.lookupByID(id)
-            vms.append(vm)
-        # get defined domain
-        names = conn.listDefinedDomains()
-        for name in names:
-            vm = conn.lookupByName(name)
-            vms.append(vm)
+        vms = self.conn.listAllDomains()
 
         if vmid == -1:
             return vms
