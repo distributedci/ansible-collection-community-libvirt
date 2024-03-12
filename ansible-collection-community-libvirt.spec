@@ -1,5 +1,5 @@
 Name:           ansible-collection-community-libvirt
-Version:        1.2.0
+Version:        1.3.0
 Release:        1.VERS%{?dist}
 Summary:        None
 License:        UNKNOWN
@@ -30,6 +30,9 @@ ansible-galaxy collection install *.tar.gz -p %{buildroot}/%{_datadir}/ansible/c
 %{_datadir}/ansible/collections/ansible_collections/community/libvirt/
 
 %changelog
+* Tue Mar 12 2024 Frederic Lepied <flepied@redhat.com> 1.3.0-1
+- New Upstream release
+
 * Sat Aug 27 2022 Frederic Lepied <flepied@redhat.com> 1.2.0-1
 - New Upstream release
 
