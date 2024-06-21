@@ -1,6 +1,6 @@
 Name:           ansible-collection-community-libvirt
 Version:        1.3.0
-Release:        2.VERS%{?dist}
+Release:        3.VERS%{?dist}
 Summary:        None
 License:        UNKNOWN
 URL:            https://github.com/ansible-collections/community.libvirt
@@ -8,9 +8,6 @@ Source0:        https://galaxy.ansible.com/download/ansible-collection-community
 
 BuildArch:      noarch
 BuildRequires:  ansible-packaging
-
-Requires:       ansible
-BuildRequires:  (ansible >= 2.9.10 or ansible-core >= 2.11.0)
 
 %description
 %{summary}.
@@ -35,6 +32,9 @@ rm -rf tests .azure-pipelines
 %doc README.md
 
 %changelog
+* Fri Jun 21 2024 Tony Garcia <tonyg@redhat.com> - 1.3.0-3
+- Remove explicit requirements to use auto-generated ones from ansible-packaging
+
 * Wed Mar 13 2024 Jorge A Gallegos <jgallego@redhat.com> - 1.3.0-2
 - Use ansible-galaxy RPM macros
 
